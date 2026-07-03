@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saiyaara Music Player</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#141E30,#243B55);
+}
+
+.player{
+    width:340px;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    text-align:center;
+    color:white;
+    box-shadow:0 0 25px rgba(0,0,0,0.3);
+}
+
+.cover{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid white;
+    animation:spin 10s linear infinite;
+    animation-play-state:paused;
+}
+
+.playing{
+    animation-play-state:running;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+h2{
+    margin-top:20px;
+}
+
+p{
+    opacity:0.8;
+    margin-bottom:15px;
+}
+
+#progress{
+    width:100%;
+    margin:15px 0;
+    cursor:pointer;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+}
+
+button{
+    width:55px;
+    height:55px;
+    border:none;
+    border-radius:50%;
+    font-size:22px;
+    cursor:pointer;
+    background:white;
+    color:#243B55;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="player">
+
+<img src="https://picsum.photos/300"
+class="cover"
+id="cover">
+
+<h2>Saiyaara</h2>
+
+<p>Music Player</p>
+
+<input
+type="range"
+id="progress"
+value="0"
+min="0"
+max="100">
+
+<div class="controls">
+
+<button id="playBtn">▶</button>
+
+</div>
+
+</div>
+
+<script>
+
+const audio = new Audio("Saiyaara.mp3");
+
+const playBtn = document.getElementById("playBtn");
+
+const progress = document.getElementById("progress");
+
+const cover = document.getElementById("cover");
+
+let isPlaying = false;
+
+playBtn.addEventListener("click",()=>{
+
+if(!isPlaying){
+
+audio.play();
+
+playBtn.innerHTML="⏸";
+
+cover.classList.add("playing");
+
+isPlaying=true;
+
+}else{
+
+audio.pause();
+
+playBtn.innerHTML="▶";
+
+cover.classList.remove("playing");
+
+isPlaying=false;
+
+}
+
+});
+
+audio.addEventListener("timeupdate",()=>{
+
+if(audio.duration){
+
+progress.value=
+(audio.currentTime/audio.duration)*100;
+
+}
+
+});
+
+progress.addEventListener("input",()=>{
+
+if(audio.duration){
+
+audio.currentTime=
+(progress.value/100)*audio.duration;
+
+}
+
+});
+
+audio.addEventListener("ended",()=>{
+
+playBtn.innerHTML="▶";
+
+cover.classList.remove("playing");
+
+isPlaying=false;
+
+});
+
+audio.addEventListener("error",()=>{
+
+alert("Song not found!\nPlace Saiyaara.mp3 in the same folder as index.html");
+
+});
+
+</script>
+
+</body>
+</html>

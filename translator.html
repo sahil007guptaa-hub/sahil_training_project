@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Translator - Hindi | Marathi | English</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .translator-box {
+            display: grid;
+            grid-template-columns: 1fr 60px 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .language-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .language-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .language-header label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: #999;
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            margin-bottom: 10px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .textarea-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .small-btn {
+            padding: 6px 12px;
+            border: none;
+            background-color: #f0f0f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .small-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .swap-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #667eea;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+        .swap-btn:hover {
+            background-color: #764ba2;
+            transform: rotate(180deg);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .translate-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .translate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .translate-btn:active {
+            transform: translateY(0);
+        }
+
+        .translate-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            background: #f8f9ff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-header label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        #result {
+            min-height: 150px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            word-wrap: break-word;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .copy-btn, .clear-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background-color: #667eea;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .copy-btn:hover {
+            background-color: #764ba2;
+        }
+
+        .clear-btn {
+            background-color: #ff6b6b;
+        }
+
+        .clear-btn:hover {
+            background-color: #ee5a52;
+        }
+
+        .error {
+            color: #ff6b6b;
+            padding: 15px;
+            background-color: #ffe0e0;
+            border-radius: 6px;
+        }
+
+        .success {
+            color: #51cf66;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #667eea;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .example-btn:hover {
+            background-color: #f0f0ff;
+        }
+
+        @media (max-width: 768px) {
+            .translator-box {
+                grid-template-columns: 1fr;
+            }
+
+            .swap-btn {
+                transform: rotate(90deg);
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            textarea {
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Language Translator</h1>
+            <p>Translate between Hindi, Marathi, and English</p>
+        </div>
+
+        <div class="translator-box">
+            <div class="language-section">
+                <div class="language-header">
+                    <label for="from">From Language</label>
+                    <span class="char-count" id="charCount">0 characters</span>
+                </div>
+                <select id="from">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="mr">Marathi</option>
+                </select>
+                <textarea id="text" placeholder="Enter text to translate..." spellcheck="true"></textarea>
+                <div class="textarea-actions">
+                    <button class="small-btn" onclick="clearInput()">Clear</button>
+                    <button class="small-btn" onclick="loadExample()">Load Example</button>
+                </div>
+            </div>
+
+            <button class="swap-btn" onclick="swapLanguages()" title="Swap languages">⇆</button>
+
+            <div class="language-section">
+                <div class="language-header">
+                    <label for="to">To Language</label>
+                    <span class="char-count" id="resultCharCount">0 characters</span>
+                </div>
+                <select id="to">
+                    <option value="hi">Hindi</option>
+                    <option value="en">English</option>
+                    <option value="mr">Marathi</option>
+                </select>
+                <div id="result" placeholder="Translation will appear here...">Translation will appear here...</div>
+                <div class="result-actions">
+                    <button class="copy-btn" onclick="copyToClipboard()">📋 Copy</button>
+                    <button class="clear-btn" onclick="clearAll()">🗑️ Clear All</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="translate-btn" onclick="translateText()">🔄 Translate</button>
+        </div>
+    </div>
+
+    <script>
+        // Character count functionality
+        document.getElementById('text').addEventListener('input', function() {
+            document.getElementById('charCount').textContent = this.value.length + ' characters';
+        });
+
+        // Translation dictionary for common phrases
+        const translationDictionary = {
+            en: {
+                hi: {
+                    'hello': 'नमस्ते',
+                    'good morning': 'सुप्रभात',
+                    'good night': 'शुभ रात्रि',
+                    'thank you': 'धन्यवाद',
+                    'welcome': 'स्वागत है',
+                    'how are you': 'आप कैसे हैं',
+                    'i love you': 'मैं आपसे प्यार करता हूँ',
+                    'my name is': 'मेरा नाम है',
+                    'what is your name': 'आपका नाम क्या है',
+                    'nice to meet you': 'आपसे मिलकर खुशी हुई'
+                },
+                mr: {
+                    'hello': 'नमस्कार',
+                    'good morning': 'सुप्रभात',
+                    'good night': 'शुभ रात्री',
+                    'thank you': 'धन्यवाद',
+                    'welcome': 'स्वागत आहे',
+                    'how are you': 'तुम कसे आहात',
+                    'i love you': 'मी तुम्हाला प्रेम करतो',
+                    'my name is': 'माझे नाव आहे',
+                    'what is your name': 'तुमचे नाव काय आहे',
+                    'nice to meet you': 'तुम्हाला भेटून आनंद झाला',
+                    'good evening': 'सायंकाळ बरे',
+                    'please': 'कृपया',
+                    'sorry': 'क्षमस्व',
+                    'yes': 'हो',
+                    'no': 'नाही'
+                }
+            },
+            hi: {
+                en: {
+                    'नमस्ते': 'hello',
+                    'सुप्रभात': 'good morning',
+                    'शुभ रात्रि': 'good night',
+                    'धन्यवाद': 'thank you',
+                    'स्वागत है': 'welcome',
+                    'आप कैसे हैं': 'how are you',
+                    'मैं आपसे प्यार करता हूँ': 'i love you',
+                    'मेरा नाम है': 'my name is',
+                    'आपका नाम क्या है': 'what is your name',
+                    'आपसे मिलकर खुशी हुई': 'nice to meet you'
+                },
+                mr: {
+                    'नमस्ते': 'नमस्कार',
+                    'सुप्रभात': 'सुप्रभात',
+                    'धन्यवाद': 'धन्यवाद',
+                    'स्वागत है': 'स्वागत आहे'
+                }
+            },
+            mr: {
+                en: {
+                    'नमस्कार': 'hello',
+                    'सुप्रभात': 'good morning',
+                    'शुभ रात्री': 'good night',
+                    'धन्यवाद': 'thank you',
+                    'स्वागत आहे': 'welcome',
+                    'तुम कसे आहात': 'how are you',
+                    'मी तुम्हाला प्रेम करतो': 'i love you',
+                    'माझे नाव आहे': 'my name is',
+                    'तुमचे नाव काय आहे': 'what is your name',
+                    'तुम्हाला भेटून आनंद झाला': 'nice to meet you',
+                    'सायंकाळ बरे': 'good evening',
+                    'कृपया': 'please',
+                    'क्षमस्व': 'sorry',
+                    'हो': 'yes',
+                    'नाही': 'no'
+                },
+                hi: {
+                    'नमस्कार': 'नमस्ते',
+                    'सुप्रभात': 'सुप्रभात',
+                    'धन्यवाद': 'धन्यवाद',
+                    'स्वागत आहे': 'स्वागत है',
+                    'तुम कसे आहात': 'आप कैसे हैं',
+                    'मी तुम्हाला प्रेम करतो': 'मैं आपसे प्यार करता हूँ',
+                    'माझे नाव आहे': 'मेरा नाम है',
+                    'तुमचे नाव काय आहे': 'आपका नाम क्या है'
+                }
+            }
+        };
+
+        async function translateText() {
+            let text = document.getElementById("text").value.trim();
+            let from = document.getElementById("from").value;
+            let to = document.getElementById("to").value;
+
+            if (text === "") {
+                document.getElementById("result").innerHTML = '<span class="error">Please enter some text to translate!</span>';
+                return;
+            }
+
+            if (from === to) {
+                document.getElementById("result").innerHTML = text;
+                document.getElementById('resultCharCount').textContent = text.length + ' characters';
+                return;
+            }
+
+            // Show loading state
+            const btn = document.querySelector('.translate-btn');
+            btn.classList.add('loading');
+            btn.textContent = '⏳ Translating...';
+
+            try {
+                // First try dictionary lookup
+                let translatedText = lookupInDictionary(text.toLowerCase(), from, to);
+
+                if (!translatedText) {
+                    // If not in dictionary, use API
+                    translatedText = await translateViaAPI(text, from, to);
+                }
+
+                document.getElementById("result").innerHTML = translatedText;
+                document.getElementById('resultCharCount').textContent = translatedText.length + ' characters';
+            } catch (error) {
+                console.error('Translation error:', error);
+                document.getElementById("result").innerHTML = '<span class="error">❌ Translation failed. Please try again.</span>';
+            } finally {
+                btn.classList.remove('loading');
+                btn.textContent = '🔄 Translate';
+            }
+        }
+
+        function lookupInDictionary(text, from, to) {
+            if (translationDictionary[from] && translationDictionary[from][to]) {
+                return translationDictionary[from][to][text] || null;
+            }
+            return null;
+        }
+
+        async function translateViaAPI(text, from, to) {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.responseStatus === 200) {
+                    return data.responseData.translatedText;
+                } else {
+                    throw new Error('API returned error');
+                }
+            } catch (error) {
+                throw new Error('Could not connect to translation service');
+            }
+        }
+
+        function swapLanguages() {
+            const from = document.getElementById("from");
+            const to = document.getElementById("to");
+            const text = document.getElementById("text");
+            const result = document.getElementById("result");
+
+            [from.value, to.value] = [to.value, from.value];
+            [text.value, result.textContent] = [result.textContent, text.value];
+
+            document.getElementById('charCount').textContent = text.value.length + ' characters';
+            document.getElementById('resultCharCount').textContent = result.textContent.length + ' characters';
+        }
+
+        function copyToClipboard() {
+            const result = document.getElementById("result").textContent;
+            if (result === 'Translation will appear here...') {
+                alert('Nothing to copy! Please translate first.');
+                return;
+            }
+
+            navigator.clipboard.writeText(result).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function clearInput() {
+            document.getElementById("text").value = "";
+            document.getElementById('charCount').textContent = '0 characters';
+        }
+
+        function clearAll() {
+            clearInput();
+            document.getElementById("result").innerHTML = "Translation will appear here...";
+            document.getElementById('resultCharCount').textContent = '0 characters';
+        }
+
+        function loadExample() {
+            const examples = {
+                'en': 'Thank you for your help',
+                'hi': 'आपकी मदद के लिए धन्यवाद',
+                'mr': 'तुमच्या मदतीसाठी धन्यवाद'
+            };
+            const from = document.getElementById("from").value;
+            document.getElementById("text").value = examples[from];
+            document.getElementById('charCount').textContent = examples[from].length + ' characters';
+        }
+
+        // Auto-translate on Enter key
+        document.getElementById('text').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.ctrlKey) {
+                translateText();
+            }
+        });
+    </script>
+</body>
+</html>

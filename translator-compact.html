@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translator - English | Hindi | Marathi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 30px; max-width: 800px; width: 100%; }
+        h1 { text-align: center; color: #333; margin-bottom: 20px; font-size: 24px; }
+        .row { display: grid; grid-template-columns: 1fr 50px 1fr; gap: 15px; margin-bottom: 20px; }
+        .col { display: flex; flex-direction: column; }
+        label { font-weight: 600; margin-bottom: 8px; color: #555; font-size: 13px; }
+        select, textarea { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; font-family: Arial, sans-serif; }
+        select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        textarea { min-height: 150px; resize: vertical; }
+        .swap { background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; }
+        .swap:hover { background: #764ba2; }
+        .btn-group { display: flex; gap: 10px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .translate-btn { background: #667eea; color: white; }
+        .translate-btn:hover { background: #764ba2; transform: translateY(-2px); }
+        .copy-btn { background: #51cf66; color: white; }
+        .copy-btn:hover { background: #40c057; }
+        #output { min-height: 150px; padding: 15px; background: #f8f9ff; border: 2px solid #ddd; border-radius: 8px; margin-top: 20px; word-wrap: break-word; }
+        .info { font-size: 12px; color: #999; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Language Translator</h1>
+        
+        <div class="row">
+            <div class="col">
+                <label>From Language</label>
+                <select id="from">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="mr">Marathi</option>
+                </select>
+                <textarea id="input" placeholder="Enter text to translate..."></textarea>
+            </div>
+            
+            <button class="swap" onclick="swap()" title="Swap">⇆</button>
+            
+            <div class="col">
+                <label>To Language</label>
+                <select id="to">
+                    <option value="hi">Hindi</option>
+                    <option value="en">English</option>
+                    <option value="mr">Marathi</option>
+                </select>
+                <div id="output">Translation appears here...</div>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="translate-btn" onclick="translate()">🔄 Translate</button>
+            <button class="copy-btn" onclick="copy()">📋 Copy</button>
+            <button style="background: #ff6b6b; color: white;" onclick="clear()">🗑️ Clear</button>
+        </div>
+        <p class="info">Tip: Press Ctrl+Enter to translate</p>
+    </div>
+
+    <script>
+        const dict = {
+            en: {
+                hi: { 'hello': 'नमस्ते', 'thank you': 'धन्यवाद', 'good morning': 'सुप्रभात', 'how are you': 'आप कैसे हैं', 'welcome': 'स्वागत है', 'my name is': 'मेरा नाम है', 'i love you': 'मैं आपसे प्यार करता हूँ' },
+                mr: { 'hello': 'नमस्कार', 'thank you': 'धन्यवाद', 'good morning': 'सुप्रभात', 'how are you': 'तुम कसे आहात', 'welcome': 'स्वागत आहे', 'my name is': 'माझे नाव आहे', 'i love you': 'मी तुम्हाला प्रेम करतो' }
+            },
+            hi: {
+                en: { 'नमस्ते': 'hello', 'धन्यवाद': 'thank you', 'सुप्रभात': 'good morning' },
+                mr: { 'नमस्ते': 'नमस्कार', 'धन्यवाद': 'धन्यवाद' }
+            },
+            mr: {
+                en: { 'नमस्कार': 'hello', 'धन्यवाद': 'thank you', 'सुप्रभात': 'good morning' },
+                hi: { 'नमस्कार': 'नमस्ते', 'धन्यवाद': 'धन्यवाद' }
+            }
+        };
+
+        async function translate() {
+            const text = document.getElementById('input').value.trim();
+            const from = document.getElementById('from').value;
+            const to = document.getElementById('to').value;
+            const output = document.getElementById('output');
+
+            if (!text) { output.innerHTML = '<span style="color: #ff6b6b;">⚠️ Please enter text!</span>'; return; }
+            if (from === to) { output.textContent = text; return; }
+
+            output.innerHTML = '⏳ Translating...';
+            try {
+                let result = dict[from]?.[to]?.[text.toLowerCase()] || null;
+                if (!result) {
+                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    result = data.responseData.translatedText;
+                }
+                output.textContent = result;
+            } catch (e) {
+                output.innerHTML = '<span style="color: #ff6b6b;">❌ Translation failed</span>';
+            }
+        }
+
+        function swap() {
+            const from = document.getElementById('from');
+            const to = document.getElementById('to');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+
+        function copy() {
+            const text = document.getElementById('output').textContent;
+            if (text === 'Translation appears here...') { alert('Nothing to copy!'); return; }
+            navigator.clipboard.writeText(text).then(() => alert('✅ Copied!'));
+        }
+
+        function clear() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').textContent = 'Translation appears here...';
+        }
+
+        document.getElementById('input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) translate();
+        });
+    </script>
+</body>
+</html>
